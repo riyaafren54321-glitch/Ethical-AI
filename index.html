@@ -4,26 +4,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ethical AI</title>
 <style>
-body{background:#07111f;color:white;font-family:Arial;text-align:center;padding:20px}
+body{background:#07111f;color:white;font-family:Arial;text-align:center;padding:15px}
 h1{color:#22ffaa}
-#chat{background:#0d2138;border-radius:15px;padding:15px;height:350px;overflow:auto;text-align:left}
-input{width:75%;padding:14px;border-radius:10px;border:none}
+#chat{background:#0d2138;border-radius:15px;padding:15px;min-height:300px;text-align:left;white-space:pre-wrap}
+input{width:70%;padding:14px;border-radius:10px;border:none}
 button{padding:14px;border:none;border-radius:10px;background:#22ffaa;font-weight:bold}
 </style>
 </head>
 <body>
 <h1>🛡️ Ethical AI</h1>
 <p>Chat • Coding • Photo Edit</p>
-<div id="chat">Ethical AI: Assalamu Alaikum! Ami Ethical AI. Tumi kita jante chao?</div>
+<div id="chat">Ethical AI: Assalamu Alaikum! Ami Ethical AI, amare kichu jikao 😊</div>
 <br>
-<input id="msg" placeholder="Ekhane likho...">
+<input id="msg" placeholder="Ekhane lekho...">
 <button onclick="send()">Send</button>
 <script>
-function send(){
-let m=document.getElementById('msg').value;
-if(!m)return;
-document.getElementById('chat').innerHTML+='<br><br>Tumi: '+m+'<br>Ethical AI: Bujhlam bhai, ami shikhtasi. Khub taratari pura uttor dimu.';
-document.getElementById('msg').value='';
+const API_KEY = localStorage.getItem("key") || prompt("Tor Gemini API key de");
+localStorage.setItem("key", API_KEY);
+async function send(){
+  let text = document.getElementById("msg").value;
+  if(!text) return;
+  let chat = document.getElementById("chat");
+  chat.innerHTML += "\n\nTumi: " + text;
+  chat.innerHTML += "\n\nEthical AI: Bhabram...";
+  document.getElementById("msg").value = "";
+  try{
+    let res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + API_KEY, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({contents:[{parts:[{text: "Tumi Ethical AI, Sylheti/Bangla mix e shohoj koira answer diba. User koise: " + text}]}]})
+    });
+    let data = await res.json();
+    let reply = data.candidates[0].content.parts[0].text;
+    chat.innerHTML = chat.innerHTML.replace("Ethical AI: Bhabram...", "Ethical AI: " + reply);
+  }catch(e){
+    chat.innerHTML += "\n\nError oise, API key ta thik ase ni dekh";
+  }
 }
 </script>
 </body>
